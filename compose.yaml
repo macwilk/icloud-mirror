@@ -1,0 +1,19 @@
+services:
+  icloud-mirror:
+    image: ghcr.io/macwilk/icloud-mirror:latest
+    build: .
+    restart: unless-stopped
+    # Taken from the shell that runs `docker compose up`, or from .env next to this file. Add any setting from
+    # config.example.yml the same way.
+    environment:
+      - INTERVAL
+      - MAX_DELETE
+      - EXCLUDE
+    volumes:
+      - type: bind
+        source: ${SOURCE_FOLDER:?set SOURCE_FOLDER to the folder to copy}
+        target: /source
+        read_only: true
+      - type: bind
+        source: ${BACKUP_FOLDER:?set BACKUP_FOLDER to the folder in iCloud Drive to keep the copy in}
+        target: /backup
