@@ -1,0 +1,58 @@
+[project]
+name = "icloud-mirror"
+version = "0.1.0"
+description = "Keeps a copy of a folder in iCloud Drive without iCloud syncing the folder"
+readme = "README.md"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
+authors = [
+    { name = "macwilk", email = "48840307+macwilk@users.noreply.github.com" }
+]
+requires-python = ">=3.15"
+dependencies = [
+    "pydantic-settings>=2.16.3",
+    "pyyaml>=6.0.4",
+]
+
+[project.scripts]
+icloud-mirror = "icloud_mirror.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.12.23,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+    "ty>=1.0.0",
+    "types-pyyaml>=6.0.12",
+]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "COM812",  # conflicts with the formatter
+    "CPY",     # no copyright headers
+    "D1",      # docstrings are written where they add something, not on every definition
+    "D203",    # conflicts with D211
+    "D213",    # conflicts with D212
+]
+
+[tool.ruff.lint.flake8-type-checking]
+runtime-evaluated-base-classes = ["pydantic_settings.BaseSettings"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "PLR2004"]
+# Running rsync is the service's job. Its arguments come from the settings, and it never goes through a shell.
+"src/icloud_mirror/backup.py" = ["S603"]
+
+[tool.ty.terminal]
+error-on-warning = true
+
+[tool.pytest.ini_options]
+addopts = ["--strict-markers", "--strict-config"]
+testpaths = ["tests"]

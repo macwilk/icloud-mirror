@@ -1,0 +1,26 @@
+# Every setting with its default. Set any of them in the environment instead, with JSON for lists, like
+# EXCLUDE='["node_modules", ".venv"]'.
+
+# The folder to copy, and the folder made to match it. compose.yaml mounts them here.
+source: /source
+destination: /backup
+# Seconds between backups
+interval: 3600
+# The most files one backup deletes from the destination. The rest go on later runs.
+max_delete: 5000
+# Folder and file names left out at any depth, in rsync's --exclude pattern syntax. Anything left out is also deleted
+# from the destination.
+exclude:
+  - node_modules
+  - .venv
+  - venv
+  - .next
+  - .turbo
+  - .terraform
+  - .pnpm-store
+  - __pycache__
+  - .mypy_cache
+  - .ruff_cache
+  - .pytest_cache
+  - .DS_Store
+  - .tmp.drivedownload
