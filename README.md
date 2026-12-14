@@ -9,8 +9,10 @@ out of iCloud sync, and every hour its copy in iCloud Drive is brought up to dat
 
 Each backup makes the copy match the folder: new and changed files are copied, and anything that isn't in the folder
 is deleted from the copy, including the conflict copies iCloud makes in it. Dependency folders and caches
-(`node_modules`, virtualenvs, `.next`, `.terraform` and the like) are left out. A backup that finds the folder missing
-or empty stops without touching the copy, and one backup deletes at most 5,000 files, leaving the rest to later ones.
+(`node_modules`, virtualenvs, `.next`, `.terraform` and the like) are left out. A backup stops without touching the copy
+when the folder is missing or has no `.icloud-mirror-source` file in it, so a different folder at the same path, like
+one iCloud restores under the same name, can't empty the copy. One backup deletes at most 5,000 files, leaving the rest
+to later ones.
 
 ## Running it
 
@@ -22,13 +24,19 @@ or empty stops without touching the copy, and one backup deletes at most 5,000 f
    xattr -w 'com.apple.fileprovider.ignore#P' 1 ~/Documents/code
    ```
 
-2. Make the folder the copy goes in:
+2. Mark the folder as the one to back up:
+
+   ```sh
+   touch ~/Documents/code/.icloud-mirror-source
+   ```
+
+3. Make the folder the copy goes in:
 
    ```sh
    mkdir -p ~/Library/Mobile\ Documents/com~apple~CloudDocs/Backups/code
    ```
 
-3. Name both folders, in the shell or in a `.env` next to [compose.yaml](compose.yaml), and start it:
+4. Name both folders, in the shell or in a `.env` next to [compose.yaml](compose.yaml), and start it:
 
    ```sh
    SOURCE_FOLDER=~/Documents/code

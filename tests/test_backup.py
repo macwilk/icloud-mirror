@@ -6,13 +6,15 @@ import pytest
 from icloud_mirror.backup import BackupError, back_up
 from icloud_mirror.settings import Settings
 
-KEPT = {"repo/app.py", "repo/notes 2.txt", "repo/.git/HEAD", "repo/.git/refs/heads/main"}
+MARKER = ".icloud-mirror-source"
+KEPT = {MARKER, "repo/app.py", "repo/notes 2.txt", "repo/.git/HEAD", "repo/.git/refs/heads/main"}
 
 
 @pytest.fixture
 def source(tmp_path: Path) -> Path:
     root = tmp_path / "source"
     for name, text in [
+        (MARKER, ""),
         ("repo/app.py", "print('hi')\n"),
         ("repo/notes 2.txt", "named like a conflict copy, but it's real\n"),
         ("repo/.git/HEAD", "ref: refs/heads/main\n"),
@@ -74,7 +76,19 @@ def test_leaves_the_backup_alone_when_the_source_is_empty(settings: Settings) ->
     back_up(settings)
     shutil.rmtree(settings.source)
     settings.source.mkdir()
-    with pytest.raises(BackupError, match="is empty"):
+    with pytest.raises(BackupError, match=f"has no {MARKER}"):
+        back_up(settings)
+    assert files(settings.destination) == KEPT
+
+
+def test_leaves_the_backup_alone_when_another_folder_takes_the_sources_place(settings: Settings) -> None:
+    back_up(settings)
+    # Like the folder iCloud restores under the same name: not empty, but not the one being backed up.
+    shutil.rmtree(settings.source)
+    leftover = settings.source / "old_repos/repo/node_modules/pkg"
+    leftover.mkdir(parents=True)
+    (settings.source / ".DS_Store").write_text("finder\n")
+    with pytest.raises(BackupError, match=f"has no {MARKER}"):
         back_up(settings)
     assert files(settings.destination) == KEPT
 
@@ -94,7 +108,7 @@ def test_deletes_at_most_max_delete_files_a_run(settings: Settings) -> None:
     back_up(settings.model_copy(update={"max_delete": 1}))
     assert len(files(settings.destination)) == len(KEPT) - 1
     back_up(settings)
-    assert files(settings.destination) == {"repo/.git/refs/heads/main"}
+    assert files(settings.destination) == {MARKER, "repo/.git/refs/heads/main"}
 
 
 def test_a_dry_run_changes_nothing(settings: Settings, capsys: pytest.CaptureFixture[str]) -> None:

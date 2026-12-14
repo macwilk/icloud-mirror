@@ -14,6 +14,8 @@ logger = logging.getLogger(__name__)
 VANISHED = 24
 MAX_DELETE_REACHED = 25
 MAX_DELETE_MESSAGE = "Deletions stopped due to --max-delete limit"
+# The file that marks the folder to back up. A source without it is never copied.
+MARKER = ".icloud-mirror-source"
 STATS = (
     "Number of regular files transferred",
     "Number of files transferred",
@@ -45,14 +47,18 @@ def rsync_command(settings: Settings, *, dry_run: bool = False) -> list[str]:
 
 
 def check_source(source: Path) -> None:
-    """Refuse a source that's missing or empty, since copying it with --delete would empty the backup."""
+    """Refuse a source that isn't the marked folder, since copying another one with --delete would empty the backup.
+
+    An empty check isn't enough: when iCloud restores a folder under the same name, the one at the path has a few
+    stray files in it and the real one has been renamed.
+    """
     try:
-        empty = next(source.iterdir(), None) is None
+        names = {path.name for path in source.iterdir()}
     except OSError as err:
         msg = f"can't read {source}: {err.strerror}"
         raise BackupError(msg) from err
-    if empty:
-        msg = f"{source} is empty, so the backup was left alone"
+    if MARKER not in names:
+        msg = f"{source} has no {MARKER} file, so the backup was left alone. Create it in the folder to back up."
         raise BackupError(msg)
 
 
