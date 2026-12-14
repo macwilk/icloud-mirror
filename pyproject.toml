@@ -1,6 +1,6 @@
 [project]
 name = "icloud-mirror"
-version = "0.1.0"
+version = "0.2.0"
 description = "Keeps a copy of a folder in iCloud Drive without iCloud syncing the folder"
 readme = "README.md"
 license = "AGPL-3.0-only"
